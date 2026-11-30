@@ -1,0 +1,25 @@
+Model ID,Architecture,Latency (ms),Accuracy (%),Size (MB),Training (GPU-h)
+E16,CNN,22,86.9,10,5.0
+E01,CNN,24,88.4,14,6.5
+E21,CNN,26,88.8,15,6.9
+E05,CNN,27,89.1,16,7.2
+E09,CNN,29,89.7,18,8.1
+E02,CNN,31,90.2,22,9.0
+E14,CNN,31,90.6,25,9.9
+E23,CNN,33,91.0,28,10.6
+E07,CNN,35,91.3,30,11.5
+E12,CNN,38,91.9,36,12.8
+E11,Hybrid,41,92.4,49,15.6
+E19,CNN,42,92.1,41,14.3
+E22,Hybrid,44,92.9,55,17.2
+E04,Hybrid,45,93.0,58,18.0
+E15,Hybrid,48,93.4,66,20.1
+E08,Hybrid,52,93.8,75,22.4
+E18,Hybrid,57,94.1,88,26.7
+E10,Transformer,64,94.6,150,35.0
+E20,Transformer,69,94.9,165,38.2
+E03,Transformer,72,95.1,180,41.5
+E13,Transformer,81,95.7,220,52.3
+E06,Transformer,96,96.4,340,78.0
+E17,Transformer,118,97.0,520,112.0
+E24,Transformer,205,97.4,1250,210.0
