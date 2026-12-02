@@ -1,13 +1,33 @@
+"""
+    This is the improved version of the messy code that was previously
+    commited. 
 
-def sorted(numbers):
+    I have made the names of the functions more clear and after researching;
+    also fixed some mistakes that I had made previously.
+
+    And have also added comments as explanations of what the functions do
+"""
+
+def bubble_sort(numbers: list) -> list:
+    """
+    This function sorts numbers in ascending order using Bubble Sort algorithm.
+    The reason I chose this algorithm is that it's easy to understand and
+    implement.
+
+    Each pass we make compares elements and swaps them
+    when they are in the wrong order.
+    For example:
+        if a > b -> swap
+    """
+    numbers = numbers.copy() # We dont want to change the original list, so we copy
     n = len(numbers)
 
     for i in range(n):
         swapped = False
 
-        for j in range(n-i-1):
-            if numbers[j] > numbers[j+1]:
-                numbers[j], numbers[j+1] = numbers[j+1], numbers[j]
+        for j in range(n - i - 1):
+            if numbers[j] > numbers[j + 1]:
+                numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]
                 swapped = True
 
         if not swapped:
@@ -16,176 +36,303 @@ def sorted(numbers):
     return numbers
 
 
-def mean(numbers):
-    sum = 0
-    n = len(numbers)
+def mean(numbers: list) -> float:
+    """
+    Arithmetic mean = sum(xi) / n
+
+    Add all observations and divide by the number of observations.
+    """
+    total = 0
+
     for num in numbers:
-        sum += num
+        total += num
 
-        # print(f"From mean(): Num: {num}")
+    return total / len(numbers)
 
-    mean = sum/n
 
-    # print(f"From mean(): Mean: {sum}/{n}")
-    
-    return mean
-    
-def median(numbers):
-    numbers = sorted(numbers)
+def median(numbers: list) -> float:
+    """
+    Median:
+
+    First sort the observations in ascending order; or else,
+    we would get wrong answer
+
+    For odd value of n:
+        Median is the (n+1)/2 th term of the list
+
+    For even value of n:
+        Media is the ((n/2)th term + (n/2 + 1)th term)/2 of the list
+
+    Python uses zero-based indexing, so the actual indices
+    are adjusted by one.
+    """
+    numbers = bubble_sort(numbers)
     n = len(numbers)
+    mid = n // 2 # For floor division; which removes the decimals
 
+    if n % 2 == 0:
+        return (numbers[mid - 1] + numbers[mid]) / 2
+
+    return numbers[mid]
+
+
+def quartiles(numbers: list) -> tuple:
+    """
+    This function calculates Q1 and Q3.
+
+    Q1 = median of the lower half of the sorted observations.
+    Q3 = median of the upper half of the sorted observations.
+
+    If the number of observation we have made is odd; we dont
+    consider the overall median of it
+    """
+    numbers = bubble_sort(numbers)
+    n = len(numbers)
     mid = n // 2
 
-    median = 0
+    # If we have even number of observations
     if n % 2 == 0:
-        # -1 for first item or +1 for second item
-        # because python follows 0 based-indexing
-        median =  (numbers[mid-1] + numbers[mid]) / 2
-        # print(f"From median(): First num: {numbers[mid-1]} Second num: {numbers[mid]}")
-        # print(f"From median(): Median: ({numbers[mid-1]} + {numbers[mid]})/2")
-        
+        lower_half = numbers[:mid] # From first to mid element
+        upper_half = numbers[mid:] # From mid to last element
     else:
-        median =  numbers[mid]
-        # print(f"From median(): Median: {median}")
+        lower_half = numbers[:mid]
+        upper_half = numbers[mid + 1:]
 
-    return median
+    q1 = median(lower_half)
+    q3 = median(upper_half)
 
-def mode(numbers):
-    dict = {}
+    return q1, q3
+
+
+# Here, we return list instead of float because there could be many
+# modes
+def mode(numbers: list) -> list:
+    """
+    Mode: the observation(s) occurring most frequently.
+
+    More than one mode may exist.
+    """
+    counts = {}
 
     for num in numbers:
-        count = dict.get(num, 0);
-        dict[num] = count + 1
+        counts[num] = counts.get(num, 0) + 1
 
-    max_count = max([val for key, val in dict.items()])
+    max_count = max(counts.values())
 
-    modes = []
-    for key, val in dict.items():
-        if val == max_count:
-            modes.append(key)
+    return [
+        key for key, count in counts.items()
+        if count == max_count
+    ]
 
-    return modes
 
 def central_moment(degree: int, numbers: list) -> float:
+    """
+    Population central moment:
+
+        moment = sum((xi - mean)^r) / n
+
+        Here; r (degree) determines what the order of the moment
+        would be
+
+    Examples:
+        r = 2: second central moment
+        r = 3: third central moment
+        r = 4: fourth central moment
+    """
     mn = mean(numbers)
-    # val = [(x-mn)**degree for x in numbers]
-    val = []
+
+    total = 0
     for x in numbers:
-        v = (x-mn)**degree;
-        val.append(v)
-        # print(f"({x}-{mn})^2 = {v}")
-    sum = 0
-    for num in val:
-        sum += num
+        total += (x - mn) ** degree
 
-        # print(f"From Variance(): Num: {num}")
+    return total / len(numbers)
 
-    print(f"From central moment(): Sum: {sum}")
-    # print(f"From Variance(): {sum}/{len(numbers)}")
-    return (sum / len(numbers))
-
+"""
+    The only difference between central moment and sample central moment
+    is that central moment is `/n` and sample central moment is `/n`
+"""
 def sample_central_moment(degree: int, numbers: list) -> float:
+    """
+    This function calculates a central deviation sum divided by n - 1:
+
+        sum((xi - mean)^r) / (n - 1)
+
+    For degree = 2, this gives the unbiased sample variance.
+    """
     mn = mean(numbers)
-    # val = [(x-mn)**degree for x in numbers]
-    val = []
+
+    total = 0
     for x in numbers:
-        v = (x-mn)**degree;
-        val.append(v)
-        # print(f"({x}-{mn})^2 = {v}")
-    sum = 0
-    for num in val:
-        sum += num
+        total += (x - mn) ** degree
 
-        # print(f"From Variance(): Num: {num}")
+    return total / (len(numbers) - 1)
 
-    # print(f"From Variance(): ({sum}/{len(numbers)}-1)")
-    return (sum / (len(numbers) - 1))
 
 def variance(numbers: list) -> float:
+    """
+    Population variance = sum((xi - mean)^2) / n
+
+    Variance is just a central moment with degree 2;
+    so we cna reuse that function
+    """
     return central_moment(2, numbers)
 
-def standard_deviation(numbers: list) -> float:
-    return variance(numbers)**(1/2)
 
+def standard_deviation(numbers: list) -> float:
+    """
+    Standard deviation (for whole population)
+    is just sqrt(variance)
+    """
+    return variance(numbers) ** 0.5
+
+"""
+    It's the same incase of variance vs sample variance;
+    we use `/n-1` for sample_
+"""
 def sample_variance(numbers: list) -> float:
+    """
+    Sample variance (s^2) = sum((xi - mean)^2) / (n - 1)
+    """
     return sample_central_moment(2, numbers)
 
+
 def sample_standard_deviation(numbers: list) -> float:
-    return sample_variance(numbers)**(1/2)
+    """
+    Sample standard deviation (s) = sqrt(s^2)
+    """
+    return sample_variance(numbers) ** 0.5
 
-def frequencies(diff: int, min: int, numbers: list) -> dict:
-    dict = {}
-    i = 1
-    # total = 0
-    while i <= len(numbers):
+
+def skewness(numbers: list) -> float:
+    """
+    Moment coefficient of skewness
+        gamma1 = mu3 / (mu2)^(3/2)
+
+    mu2 = second population central moment.
+    mu3 = third population central moment.
+
+     This is the uncorrected moment coefficient, not the
+     bias corrected sample skewness.
+    """
+    mu2 = central_moment(2, numbers)
+    mu3 = central_moment(3, numbers)
+
+    return mu3 / (mu2 ** 1.5)
+
+
+def excess_kurtosis(numbers: list) -> float:
+    """
+    Moment coefficient of excess kurtosis
+        gamma2 = (mu4 / mu2^2) - 3
+
+    mu2 = second population central moment.
+    mu4 = fourth population central moment.
+
+    Subtracting 3 converts ordinary kurtosis into excess
+    kurtosis
+
+    This is the uncorrected moment coefficient
+    """
+    mu2 = central_moment(2, numbers)
+    mu4 = central_moment(4, numbers)
+
+    return (mu4 / (mu2 ** 2)) - 3
+
+# Improved version of the previous function
+def frequencies(diff: int, start: int, numbers: list) -> dict:
+    """
+    Construct a grouped frequency distribution.
+
+    diff = class width
+    start = lower boundary of the first class
+
+    Dictionary keys represent class lower boundaries.
+    Each class includes its lower boundary but excludes
+    its upper boundary.
+    """
+    if not numbers:
+        return {}
+
+    result = {}
+    upper_limit = max(numbers)
+
+    while start <= upper_limit:
+        result[start] = 0
+
         for num in numbers:
-            if min <= num < min + diff:
-                count = dict.get(min+1, 0) + 1
-                # total += count
-                dict[min+1] = count
+            if start <= num < start + diff:
+                result[start] += 1
 
-        min += diff
-        i += 1
-        continue
+        start += diff
 
-    # dict["total"] = total
-    
-    return dict
+    return result
+
 
 def rel_frequencies(freq_dict: dict) -> dict:
-    dict = {}
-    n = 0
-    # total = 0
-    for val in freq_dict.values():
-        n += val
-    for key, val in freq_dict.items():
-        freq = val / n
-        # total += freq
-        dict[key] = freq
+    """
+    Relative frequency:
 
-    # dict["total"] = f"{total*100}%"
+        Relative frequency = f / n
 
-    return dict
+    where f is class frequency and n is total frequency.
+    """
+    total = sum(freq_dict.values())
+
+    return {
+        key: value / total
+        for key, value in freq_dict.items()
+    }
+
 
 def cum_frequencies(freq_dict: dict) -> dict:
-    dict = {}
-    # total_freq = 0
-    for key, val in freq_dict.items():
-        # total_freq += val
-        dict[key] = val
+    """
+    Cumulative frequency
+        CFi = f1 + f2 + ... + fi
+    """
+    result = {}
+    cum = 0
 
-    # dict["total"] = total_freq
+    for key, value in freq_dict.items():
+        cum += value
+        result[key] = cum
 
-    return dict
+    return result
+
 
 def class_product(freq_dict: dict) -> dict:
     """
-        Product of class midpoint(x) and frequency(f)
-        aka fx
+    Calculate fx for grouped data or data classified into classes (86-88, 88-90 etc)
+
+    x = class midpoint
+    f = class frequency
     """
-    dict = {}
+    result = {}
     total = 0
-    for key, val in freq_dict.items():
-        count = val * key
-        total += count
-        dict[key] = count
 
-    dict["total"] = total
+    for key, value in freq_dict.items():
+        product = value * key
+        total += product
+        result[key] = product
 
-    return dict
+    result["total"] = total
+    return result
+
 
 def raw_sum_of_squares(freq_dict: dict) -> dict:
     """
-        Product of class midpoint(x)^2 and frequency(f)
-        aka fx^2 (f* sqr(x))
+    Calculate f*x^2 for grouped data or data we have classified into classes
+    like 86-88, 88-90 etc
+
+    x = class midpoint
+    f = class frequency
     """
-    dict = {}
+    result = {}
     total = 0
-    for key, val in freq_dict.items():
-        count = val * (key**2)
-        total += count
-        dict[key] = count
 
-    dict["total"] = total
+    for key, value in freq_dict.items():
+        product = value * (key ** 2)
+        total += product
+        result[key] = product
 
-    return dict
+    result["total"] = total
+    return result
